@@ -20,6 +20,7 @@ import { canonicalizeSong } from "../../config/controllers";
 import { useClickAway } from "react-use";
 import { TfiAngleDown } from "react-icons/tfi";
 import Image from "next/legacy/image";
+import { withBasePath } from "../../utils/basePath";
 
 function RetroDropdown({
   label = "Select",
@@ -239,14 +240,14 @@ export default function RetroSongList({
             w-[3rem] h-[3rem] relative mr-1"
           >
           <Image
-            src={renderedSong.artwork_url || "/favicon.png"}
+            src={renderedSong.artwork_url || withBasePath("/favicon.png")}
             alt={renderedSong.song_name}
             className="object-cover w-full h-full"
             width={56}
             height={56}
             unoptimized
             onError={(e) => {
-              e.target.src = "/favicon.png";
+              e.target.src = withBasePath("/favicon.png");
             }}
           />
           </div>

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/legacy/image";
 import config from "../config/constants";
+import { withBasePath } from "../utils/basePath";
 import { song_list } from "../config/song_list";
 import NumberTicker from "../components/NumberTicker.component";
 import BlurFade from "./ui/blur-fade";
@@ -117,14 +118,14 @@ const StyledI = ({ handleClick }) => {
 const HeaderView = ({ props: [EffThis] }) => {
   const [clicks, setClicks] = useState(1);
   const [avatarUrl, setAvatarUrl] = useState(
-    "/api/v2/avatar"
+    withBasePath("/assets/images/yuzhiyi_1.webp")
   );
   const [isThemeSelectionOpen, setIsThemeSelectionOpen] =
     useState(false);
   useEffect(() => {
     if (clicks > 5) {
       setAvatarUrl(
-        "/assets/images/emoticon_bgs1314baobaomuamualovelove.webp"
+        withBasePath("/assets/images/emoticon_bgs1314baobaomuamualovelove.webp")
       );
     }
   }, [clicks]);

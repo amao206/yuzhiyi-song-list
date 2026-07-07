@@ -8,10 +8,11 @@ import {
   BsBookmarkHeartFill,
 } from "react-icons/bs";
 import Image from 'next/image';
-import { 
-  is_favorite_song, 
-  toggle_favorite_song 
+import {
+  is_favorite_song,
+  toggle_favorite_song
 } from '../config/controllers';
+import { hasStaticApi, withBasePath } from '../utils/basePath';
 
 const next_playable_song = (song_list, idx) => {
   for (let i = (idx + 1) % song_list.length; ; 
@@ -43,7 +44,7 @@ const is_playable = (song_list, idx) => {
   return song_list[idx].BVID.length > 0;
 }
 
-const data_url = "/api/v2/video/resource?bvid=";
+const data_url = withBasePath("/api/v2/video/resource?bvid=");
 
 const MusicPlayerView = ({ props: [idx, EffThis] }) => {
   if (idx !== -1 && !is_playable(EffThis.current_album, idx)) {
@@ -66,7 +67,7 @@ const MusicPlayerView = ({ props: [idx, EffThis] }) => {
     setIsPlaying(!isPlaying);
   }
 
-  const [artworkUrl, setArtworkUrl] = useState("favicon.png");
+  const [artworkUrl, setArtworkUrl] = useState(withBasePath("/favicon.png"));
   const [bvid, setBvid] = useState("");
   const [isFavorite, setIsFavorite] = useState(false);
 
@@ -93,15 +94,17 @@ const MusicPlayerView = ({ props: [idx, EffThis] }) => {
     if (!is_playable(song_list, idx)) {
       return;
     }
-    setArtworkUrl(data_url + bvid + "&pic=1");
+    setArtworkUrl(hasStaticApi() ? data_url + bvid + "&pic=1" : withBasePath("/favicon.png"));
     setCurrentSong({
       song_name: song_list[idx].song_name,
       artist: song_list[idx].artist,
     });
     setIsFavorite(is_favorite_song(song_list[idx].song_name));
     setIsPlaying(true);
-    audioRef.current.src = data_url + bvid;
-    audioRef.current.play(); 
+    if (hasStaticApi()) {
+      audioRef.current.src = data_url + bvid;
+      audioRef.current.play();
+    }
   }, [bvid, idx, song_list]);
 
   let media_session_api = 
@@ -123,7 +126,9 @@ const MusicPlayerView = ({ props: [idx, EffThis] }) => {
 
   const fetch_artwork = async (bvid) => {
     setArtworkUrl(
-      `/api/v2/video/resource?bvid=${bvid}&pic=1`
+      hasStaticApi()
+        ? withBasePath(`/api/v2/video/resource?bvid=${bvid}&pic=1`)
+        : withBasePath("/favicon.png")
     );
   }
 
@@ -209,7 +214,7 @@ const MusicPlayerView = ({ props: [idx, EffThis] }) => {
             layout='fill' objectFit='contain'
             onError={
               async () => {
-                setArtworkUrl("favicon.png");
+                setArtworkUrl(withBasePath("/favicon.png"));
                 await new Promise(r => setTimeout(r, 1000));
                 await fetch_artwork(bvid);
               }

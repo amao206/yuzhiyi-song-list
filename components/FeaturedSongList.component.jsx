@@ -24,6 +24,7 @@ import {
 } from "../config/controllers";
 
 import { motion } from "framer-motion";
+import { withBasePath } from "../utils/basePath";
 
 const FeaturedSongItem = (props) => {
   const song = props.song;
@@ -58,7 +59,7 @@ const FeaturedSongItem = (props) => {
         </div>
       </div>
       <div className="flex flex-row items-start pr-10">
-        <span className={`text-label flex flex-row items-center ${get_artwork_url(bvid_list) !== "/favicon.png" ? "inline" : "hidden"}`}>
+        <span className={`text-label flex flex-row items-center ${get_artwork_url(bvid_list) !== withBasePath("/favicon.png") ? "inline" : "hidden"}`}>
           <span className="text-accent">{bili2_icon()}</span>
           <HiMiniPlay className="mr-1 ml-3" onClick={
             () => {
@@ -87,7 +88,7 @@ const FeaturedSongItem = (props) => {
                   animate={{ opacity: [0, 1, 1, 1, 0], scale: [0, 1, 1, 1, 1] }}
                   onAnimationComplete={() => set_show_love(false)}
                 >
-                  <Image src="/assets/images/emoticon_love.webp" alt="artwork"
+                  <Image src={withBasePath("/assets/images/emoticon_love.webp")} alt="artwork"
                     width={0} height={0} sizes="100vw" layout="fill" unoptimized
                   />
                 </motion.div>
@@ -95,7 +96,7 @@ const FeaturedSongItem = (props) => {
             }
           </span>
         </span>
-        <span className={`flex flex-row ${get_artwork_url(bvid_list) !== "/favicon.png" ? "hidden" : "inline"}`}>
+        <span className={`flex flex-row ${get_artwork_url(bvid_list) !== withBasePath("/favicon.png") ? "hidden" : "inline"}`}>
           <span className={`ml-[0.5rem] h-[1.2rem] inline-flex 
             items-center rounded-full
             px-2 py-1 font-medium mr-2
@@ -164,7 +165,7 @@ const FeaturedSongList = (props) => {
           <div className="flex flex-row items-center mb-2">
             <div className="w-[1.5rem] h-[1.5rem]  relative mr-1 rounded-full overflow-hidden">
               <Image
-                src={"/assets/images/emoticon_stars_in_your_eyes.webp"}
+                src={withBasePath("/assets/images/emoticon_stars_in_your_eyes.webp")}
                 width={0}
                 height={0}
                 sizes="100vw"

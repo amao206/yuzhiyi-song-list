@@ -19,6 +19,7 @@ import FeaturedSongList from '../components/FeaturedSongList.component'
 import imageLoader from '../utils/ImageLoader'
 
 import config, { filterSong, theme } from '../config/constants'
+import { withBasePath } from '../utils/basePath'
 
 import { 
   RetroWindow, 
@@ -64,7 +65,6 @@ const PRELOAD_LINKS = [
   { href: '/assets/images/emoticon_bgs1314baobaomuamualovelove.webp', as: 'image' },
   { href: '/assets/images/bgs1314baobaomuamualovelove.gif', as: 'image', type: 'image/gif' },
   { href: '/assets/images/question_mark.gif', as: 'image', type: 'image/gif' },
-  { href: '/api/v2/avatar', as: 'image', type: 'image/webp' },
   { href: '/assets/images/theme/header_shining_front.png', as: 'image', type: 'image/png' },
 ];
 
@@ -159,17 +159,12 @@ function PageHead({ title, includePreloads = false }) {
         content={`B站,bilibili,哔哩哔哩,vtuber,虚拟主播,电台唱见,歌单,${config.Name}`}
       />
       <meta name="description" content={`${config.Name}的歌单`} />
-      <link rel="icon" type="image/x-icon" href="/favicon.png" />
-      <link
-        rel="preload"
-        href={getHeaderImage(theme)}
-        as="image"
-      />
+      <link rel="icon" type="image/x-icon" href={withBasePath("/favicon.png")} />
       {includePreloads && PRELOAD_LINKS.map((link) => (
         <link
-          key={link.href}
+          key={withBasePath(link.href)}
           rel="preload"
-          href={link.href}
+          href={withBasePath(link.href)}
           as={link.as}
           {...(link.type ? { type: link.type } : {})}
         />
@@ -620,13 +615,10 @@ export default function Home() {
           <HeaderView props={[EffThis]}/>
           <FeaturedSongList effthis={EffThis} datasrc={
             async () => {
-              let list = null;
-              await fetch("/api/v2/featured")
-                .then((res) => res.json())
-                .then((data) => {
-                  list = data;
-                });
-              return list;
+              return [...song_list]
+                .filter((song) => Number(song.song_count) > 0)
+                .sort((a, b) => Number(b.song_count) - Number(a.song_count))
+                .slice(0, 12);
             }
           } title="听啥呢饼" />
           <FeaturedSongList effthis={EffThis} datasrc={

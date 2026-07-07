@@ -32,6 +32,7 @@ import Image from "next/legacy/image";
 import styled, { css } from "styled-components";
 
 import { is_favorite_song, toggle_favorite_song } from "../config/controllers";
+import { hasStaticApi, withBasePath } from "../utils/basePath";
 
 const PaddingElement = styled.tr.attrs(props => ({
   style: {
@@ -99,7 +100,7 @@ const PillList = ({ props: [song_info, song_idx, BVID, EffThis,] }) => {
               animate={{ opacity: [0, 1, 1, 1, 0], scale: [0, 1, 1, 1, 1], transform: 'translateY(-15px)' }}
               onAnimationComplete={() => set_show_love(false)}
             >
-              <Image src="/assets/images/emoticon_love.webp" alt="artwork"
+              <Image src={withBasePath("/assets/images/emoticon_love.webp")} alt="artwork"
                 width={0} height={0} sizes="100vw" layout="fill" unoptimized
               />
             </motion.div>
@@ -155,7 +156,7 @@ const CompactButtonList = ({ props: [songInfo, songIdx, BVID, EffThis,] }) => {
       setIsFavorite(isLocal);
     }, [EffThis, songInfo]);
 
-    const hasRecord = get_artwork_url(BVID.trim().split(/，/g)) !== '/favicon.png'; 
+    const hasRecord = get_artwork_url(BVID.trim().split(/，/g)) !== withBasePath('/favicon.png');
 
     const [showLove, setShowLove] = useState(false);
 
@@ -208,7 +209,7 @@ const CompactButtonList = ({ props: [songInfo, songIdx, BVID, EffThis,] }) => {
                 animate={{ opacity: [0, 1, 1, 1, 0], scale: [0, 1, 1, 1, 1], transform: 'translateY(-15px)' }}
                 onAnimationComplete={() => setShowLove(false)}
               >
-                <Image src="/assets/images/emoticon_love.webp" alt="artwork"
+                <Image src={withBasePath("/assets/images/emoticon_love.webp")} alt="artwork"
                   width={0} height={0} sizes="100vw" layout="fill" unoptimized
                 />
               </motion.div>
@@ -342,14 +343,16 @@ export default function SongList
         }
         bvid_list = bvid_list_plain.split(/，/g);
       }
-      let artwork_url = '/favicon.png';
+      let artwork_url = withBasePath('/favicon.png');
       if (bvid_list !== null && bvid_list.length > 0) {
         let latest_bvid = bvid_list[bvid_list.length - 1];
         if (latest_bvid.endsWith("，")) {
           latest_bvid = latest_bvid.slice(0, -1);
         }
         if (latest_bvid.length > 0) {
-          artwork_url = `/api/v2/video/resource?bvid=${latest_bvid}&pic=1`;
+          artwork_url = hasStaticApi()
+            ? withBasePath(`/api/v2/video/resource?bvid=${latest_bvid}&pic=1`)
+            : withBasePath('/favicon.png');
         }
       }
 
@@ -389,7 +392,7 @@ export default function SongList
                         unoptimized
                         onError={(e) => {
                           e.target.onerror = null;
-                          e.target.src = "/favicon.png";
+                          e.target.src = withBasePath("/favicon.png");
                         }}
                         layout="fill"
                         objectFit="cover"

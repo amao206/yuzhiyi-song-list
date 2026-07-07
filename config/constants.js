@@ -1,3 +1,5 @@
+import { withBasePath } from '../utils/basePath';
+
 const config = {
   Name: "大头鱼的水下世界", // 主页名字
 
@@ -20,7 +22,7 @@ const config = {
     {
       url: "https://live.bilibili.com/1986386979",
       name: "直播间",
-      icon: "/assets/icon/bilibili_logo_padded.png",
+      icon: withBasePath("/assets/icon/bilibili_logo_padded.png"),
       background: "bg-bilibili-bg",
       textcolor: "text-bilibili-fg",
       shadowcolor: "shadow-bilibili-fg"
@@ -84,7 +86,7 @@ const generate_theme = () => {
 
   for (const type of cursor_types) {
       theme.cursor[type] =  config.customCursorEnabled
-                            ? `url("${custom_cursor_dirpath + '/' + type + custom_cursor_suffix}"), pointer`
+                            ? `url("${withBasePath(custom_cursor_dirpath + '/' + type + custom_cursor_suffix)}"), pointer`
                             : `${type}`
   }
 

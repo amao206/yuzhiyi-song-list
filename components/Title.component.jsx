@@ -6,6 +6,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { Col } from "react-bootstrap";
 
 import { default as config, theme } from "../config/constants";
+import { withBasePath } from "../utils/basePath";
 
 import { song_list } from "../config/song_list";
 
@@ -14,13 +15,13 @@ export default function Title() {
   const netease_templ = id => ({
     id: id,
     url: `https://music.163.com/#/artist?id=${id}`,
-    ico: '/assets/icon/163_music.ico'
+    ico: withBasePath('/assets/icon/163_music.ico')
   })
 
   const qqmusic_templ = id => ({
     id: id,
     url: `https://y.qq.com/n/ryqq/singer/${id}`,
-    ico: '/assets/icon/qq_music.ico'
+    ico: withBasePath('/assets/icon/qq_music.ico')
   })
 
   const icon_component = ({url, icon}) => {

@@ -1,4 +1,5 @@
 import Head from "next/head";
+import { withBasePath } from "../utils/basePath";
 
 import styles from "../styles/404Page.module.css";
 
@@ -7,7 +8,7 @@ export default function Custom404() {
     <div className={styles.outerDiv}>
       <Head>
         <title>404 Not Found</title>
-        <link rel="icon" type="image/x-icon" href="/favicon.png"></link>
+        <link rel="icon" type="image/x-icon" href={withBasePath("/favicon.png")}></link>
       </Head>
       <div>
         <div className={styles.avatar}></div>

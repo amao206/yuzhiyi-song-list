@@ -1,5 +1,5 @@
-function imageLoader({ src }) {
-  return `/${src}`;
-}
+import { withBasePath } from './basePath';
 
-module.exports = imageLoader;
+export default function imageLoader({ src }) {
+  return withBasePath(src);
+}
