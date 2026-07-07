@@ -1,13 +1,13 @@
 const config = {
-  Name: "岁己SUI", // 主页名字
+  Name: "大头鱼的水下世界", // 主页名字
 
-  BiliLiveRoomID: "25788785", // Bilibili直播间id
+  BiliLiveRoomID: "1986386979", // Bilibili直播间id
 
-  VRMember: "https://vrp.live/member/SUI",
+  VRMember: "",
 
-  Footer: "Github",
+  Footer: "Bilibili",
 
-  Repository: "https://github.com/starsJuly/sui-song-list.git",
+  Repository: "",
 
   customCursorEnabled: true, // 使用自定义光标图片
   cursorVersion: "v2",
@@ -18,36 +18,12 @@ const config = {
   // 自定义按钮 （可以复制生成更多）
   HomeList: [
     {
-      url: "https://live.bilibili.com/25788785",
+      url: "https://live.bilibili.com/1986386979",
       name: "直播间",
       icon: "/assets/icon/bilibili_logo_padded.png",
       background: "bg-bilibili-bg",
       textcolor: "text-bilibili-fg",
       shadowcolor: "shadow-bilibili-fg"
-    },
-    {
-      url: "https://pome.vip/Gz75k7hF",
-      name: "提问箱",
-      icon: "/assets/icon/pome.png",
-      background: "bg-pome-bg",
-      textcolor: "text-pome-fg",
-      shadowcolor: "shadow-pome-fg"
-    },
-    {
-      url: "https://weibo.com/u/7785772638",
-      name: "微博",
-      icon: "/assets/icon/weibo.png",
-      background: "bg-weibo-bg",
-      textcolor: "text-weibo-fg",
-      shadowcolor: "shadow-weibo-fg"
-    },
-    {
-      url: "https://vrp.live/member/SUI",
-      name: "官网介绍",
-      icon: "/assets/images/self_intro.png",
-      background: "bg-vr-bg",
-      textcolor: "text-vr-fg",
-      shadowcolor: "shadow-vr-fg"
     },
   ],
 

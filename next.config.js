@@ -1,6 +1,6 @@
 module.exports = {
+  output: 'export',
   trailingSlash: true,
-  swcMinify: false,
   exportPathMap: function () {
     return {
       '/': {page: "/"},
@@ -8,14 +8,7 @@ module.exports = {
     }
   },
   images: {
-    loader: "custom"
+    loader: "custom",
+    unoptimized: true
   },
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/:path*`
-      }
-    ]
-  }
 };

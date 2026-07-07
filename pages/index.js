@@ -47,11 +47,10 @@ import headerImageLazy from '../public/assets/images/theme/header_lazy.webp'
 import headerImageShining from '../public/assets/images/theme/header_shining.webp'
 import headerImageShiningFront from '../public/assets/images/theme/header_shining_front.png'
 
-import sui from '../public/assets/images/sui.png'
-import sui_new from '../public/assets/images/sui_new.webp'
-import sui_mixup from '../public/assets/images/sui_mixup.webp'
-import sui_neon from '../public/assets/images/sui_neon.webp'
-import sui_wodemaya from '../public/assets/images/sui_wodemaya.png'
+import yuzhiyi_1 from '../public/assets/images/yuzhiyi_1.webp'
+import yuzhiyi_2 from '../public/assets/images/yuzhiyi_2.webp'
+import yuzhiyi_3 from '../public/assets/images/yuzhiyi_3.webp'
+import yuzhiyi_4 from '../public/assets/images/yuzhiyi_4.webp'
 
 import {
   HiChevronUp
@@ -81,14 +80,7 @@ const THEME_HEADER_IMAGES = {
 };
 
 const DYNAMIC_THEME_SOURCES = {
-  brisk: [
-    { src: '/api/v2/theme/dynamic?theme=brisk.mp4', type: 'video/mp4' },
-    { src: '/api/v2/theme/dynamic?theme=brisk.webm', type: 'video/webm' },
-  ],
-  idol: [
-    { src: '/api/v2/theme/dynamic?theme=idol.mp4', type: 'video/mp4' },
-    { src: '/api/v2/theme/dynamic?theme=idol.webm', type: 'video/webm' },
-  ],
+  // 动态视频背景暂无于芷一素材，暂用静态图
 };
 
 const ACTIVITY_EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart'];
@@ -127,8 +119,8 @@ const TELL_ME_MESSAGES = [
   "出轨到别的地方了吗",
   "我有点小手段可以查出来",
   "你已经对我的生活没有兴趣了",
-  "你愿意错过今天的岁己",
-  "说不定岁己今天情绪特别低落",
+  "你愿意错过今天的于芷一",
+  "说不定于芷一今天情绪特别低落",
   "我今天很想被安慰，安慰我的人不是你",
   "我的不安",
   "你也不知道我今天干了什么",
@@ -136,10 +128,10 @@ const TELL_ME_MESSAGES = [
 ];
 
 const NEON_IMAGE_WINDOWS = [
-  { title: "SUI_1.png", className: "relative top-[36rem] left-[25rem] w-[50rem]", src: sui_new, alt: "sui_new" },
-  { title: "SUI_MIXUP.png", className: "relative top-[10rem] left-[-10rem] w-[50rem]", src: sui_mixup, alt: "sui_mixup" },
-  { title: "SUI_SHINING.png", className: "relative top-[-65rem] left-[5rem] w-[30rem]", src: headerImageShining, alt: "sui_shining" },
-  { title: "SUI_JULY_2025.png", className: "relative top-[-160rem] left-[-5rem] w-[20rem]", src: sui_neon, alt: "sui_neon" },
+  { title: "YUZHIYI_1.png", className: "relative top-[36rem] left-[25rem] w-[50rem]", src: yuzhiyi_1, alt: "yuzhiyi_1" },
+  { title: "YUZHIYI_2.png", className: "relative top-[10rem] left-[-10rem] w-[50rem]", src: yuzhiyi_2, alt: "yuzhiyi_2" },
+  { title: "YUZHIYI_3.png", className: "relative top-[-65rem] left-[5rem] w-[30rem]", src: yuzhiyi_3, alt: "yuzhiyi_3" },
+  { title: "YUZHIYI_4.png", className: "relative top-[-160rem] left-[-5rem] w-[20rem]", src: yuzhiyi_4, alt: "yuzhiyi_4" },
 ];
 
 const passthroughLoader = ({ src }) => src;
@@ -197,13 +189,13 @@ const BackgroundView = () => {
 
 
 
-export function useSuiStatus() {
+export function useYzyStatus() {
   return useSyncExternalStore(
     (callback) => {
       window.addEventListener('storage', callback);
       return () => window.removeEventListener('storage', callback);
     },
-    () => (JSON.parse(window.localStorage.getItem('sui')) || 'false'),
+    () => (JSON.parse(window.localStorage.getItem('yuzhiyi')) || 'false'),
     () => []
   );
 }
@@ -275,13 +267,13 @@ function NeonImageWindow({ title, className, src, alt, onClose }) {
   );
 }
 
-function NeonBackground({ suiStatus }) {
+function NeonBackground({ yzyStatus }) {
   return (
     <div className="fixed inset-0">
-      <div className={suiStatus === true ? "absolute left-[30%] top-0 w-full" : "absolute left-[20%] top-0 w-full"}>
+      <div className={yzyStatus === true ? "absolute left-[30%] top-0 w-full" : "absolute left-[20%] top-0 w-full"}>
         <Image
-          src={suiStatus === true ? sui_wodemaya : sui}
-          alt="sui"
+          src={yzyStatus === true ? yuzhiyi_4 : yuzhiyi_1}
+          alt="yuzhiyi"
           loader={passthroughLoader}
           className="absolute w-full h-full object-cover"
         />
@@ -360,16 +352,7 @@ function parseCookieTheme(cookieHeader) {
   return value;
 }
 
-export async function getServerSideProps({ req, query }) {
-  const initialThemeName = parseCookieTheme(req?.headers?.cookie);
-  return {
-    props: {
-      initialThemeName: initialThemeName || 'shining',
-    },
-  };
-}
-
-export default function Home({ initialThemeName }) {
+export default function Home() {
   // EffThis
   const [ EffThis ] = useState({
     set_current_album: (album) => {
@@ -396,14 +379,10 @@ export default function Home({ initialThemeName }) {
     if (!local_theme) {
       window.localStorage.setItem('theme', 'shining');
     }
-
-    if (initialThemeName && local_theme !== initialThemeName) {
-      window.localStorage.setItem('theme', initialThemeName);
-    }
   }, []);
 
   const {theme, setTheme} = useTheme();
-  const resolvedTheme = theme ?? initialThemeName;
+  const resolvedTheme = theme ?? 'shining';
 
   useEffect(() => {
     const onStorage = (event) => {
@@ -523,13 +502,13 @@ export default function Home({ initialThemeName }) {
     location.reload();
   };
 
-  const suiStatus = useSuiStatus();
+  const yzyStatus = useYzyStatus();
     
   if (resolvedTheme === 'neon') {
     return (
       <div data-theme={resolvedTheme}>
         <PageHead title={title} />
-        <NeonBackground suiStatus={suiStatus} />
+        <NeonBackground yzyStatus={yzyStatus} />
         <section className="main-section absolute">
           <RetroWindowContainer>
             {liveWindowsCount > 0 && (
@@ -557,7 +536,7 @@ export default function Home({ initialThemeName }) {
                   <div className="space-y-2 text-[1.3rem]">  
                     <p className="text-title">{liverName}</p>  
                     <p>已收录的歌曲 {song_list.length} 首</p>  
-                    <p>Livestream&nbsp;#25788785</p>  
+                    <p>Livestream&nbsp;#1986386979</p>  
                   </div>  
                   <div className="mt-4">  
                     <RetroButton onClick={backToDefaultTheme}>  
@@ -578,12 +557,12 @@ export default function Home({ initialThemeName }) {
               onClose={() => {
                 setCloseMe(true);
                 if (typeof window !== 'undefined') {
-                  localStorage.setItem('sui', JSON.stringify(true));
+                  localStorage.setItem('yuzhiyi', JSON.stringify(true));
                 }
               }}
             >
               <div className="p-4">
-                <p>饼干岁 你在吗？</p>
+                <p>小鱼干 你在吗？</p>
               </div>
             </RetroWindow>
           )}
