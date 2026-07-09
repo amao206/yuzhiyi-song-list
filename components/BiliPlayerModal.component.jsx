@@ -7,7 +7,7 @@ import { eff_set } from "../config/controllers";
 export default function BiliPlayerModal
   ({ props: [ Title, Visible, List, Selected, EffThis, ] }) {
   
-  const bvid_url = bvid => '//player.bilibili.com/player.html?bvid=' + bvid;
+  // const bvid_url = bvid => '//player.bilibili.com/player.html?bvid=' + bvid;
   
   return (
     <Modal show = { Visible } onHide = { EffThis.hide_bili_player } fullscreen = "xl-down" size = "xl" centered>
@@ -18,22 +18,9 @@ export default function BiliPlayerModal
       </Modal.Header>
       <Modal.Body>
         <div className = { styles.biliPlayerDiv }>
-          <p className = { styles.bvid_bar }>{ List.map((bvid) => (
-            <span
-              className = { ( Selected === bvid
-                            ? styles.bvid_bar__item + ' ' + styles.bvid_bar__item__inactive
-                            : styles.bvid_bar__item
-                          ) }
-
-              onClick = { e => eff_set(EffThis, 'bvid_selected', e.currentTarget.textContent) }
-              
-              key = { bvid }
-            >
-              { bvid }
-            </span>)) }
-          </p>
-          <iframe src = { bvid_url(Selected) } width = "100%" height = "100%" scrolling = "no" border = "0" frameBorder = "no" allowFullScreen = { true }>
-          </iframe>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '400px', color: '#888' }}>
+            <p>播放器暂时不可用</p>
+          </div>
         </div>
       </Modal.Body>
     </Modal>
