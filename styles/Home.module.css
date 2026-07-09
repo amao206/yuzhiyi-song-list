@@ -348,7 +348,8 @@
   min-height: 100vh;
   position: fixed;
   background-attachment: scroll;
-  z-index: -1;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .contentContainer {

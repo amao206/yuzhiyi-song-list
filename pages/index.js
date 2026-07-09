@@ -52,6 +52,13 @@ import yuzhiyi_1 from '../public/assets/images/yuzhiyi_1.webp'
 import yuzhiyi_2 from '../public/assets/images/yuzhiyi_2.webp'
 import yuzhiyi_3 from '../public/assets/images/yuzhiyi_3.webp'
 import yuzhiyi_4 from '../public/assets/images/yuzhiyi_4.webp'
+import yzy_653 from '../public/assets/images/yzy_20260708211911_653_531.webp'
+import yzy_655 from '../public/assets/images/yzy_20260708214921_655_531.webp'
+import yzy_659 from '../public/assets/images/yzy_20260708220705_659_531.webp'
+import yzy_683 from '../public/assets/images/yzy_20260708222926_683_531.webp'
+import yzy_654 from '../public/assets/images/yzy_20260708212646_654_531.webp'
+import yzy_656 from '../public/assets/images/yzy_20260708215823_656_531.webp'
+import yzy_669 from '../public/assets/images/yzy_20260708221438_669_531.webp'
 
 import {
   HiChevronUp
@@ -81,6 +88,17 @@ const THEME_HEADER_IMAGES = {
 
 const DYNAMIC_THEME_SOURCES = {
   // 动态视频背景暂无于芷一素材，暂用静态图
+};
+
+const THEME_BACKGROUNDS = {
+  light: yzy_654,
+  dark: yzy_656,
+  flower: yzy_669,
+  marvelous: yzy_653,
+  brisk: yzy_655,
+  idol: yzy_659,
+  lazy: yzy_683,
+  shining: yzy_653,
 };
 
 const ACTIVITY_EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart'];
@@ -128,10 +146,10 @@ const TELL_ME_MESSAGES = [
 ];
 
 const NEON_IMAGE_WINDOWS = [
-  { title: "YUZHIYI_1.png", className: "relative top-[36rem] left-[25rem] w-[50rem]", src: yuzhiyi_1, alt: "yuzhiyi_1" },
-  { title: "YUZHIYI_2.png", className: "relative top-[10rem] left-[-10rem] w-[50rem]", src: yuzhiyi_2, alt: "yuzhiyi_2" },
-  { title: "YUZHIYI_3.png", className: "relative top-[-65rem] left-[5rem] w-[30rem]", src: yuzhiyi_3, alt: "yuzhiyi_3" },
-  { title: "YUZHIYI_4.png", className: "relative top-[-160rem] left-[-5rem] w-[20rem]", src: yuzhiyi_4, alt: "yuzhiyi_4" },
+  { title: "YUZHIYI_1.png", className: "relative top-[36rem] left-[25rem] w-[50rem]", src: yzy_653, alt: "yzy_653" },
+  { title: "YUZHIYI_2.png", className: "relative top-[10rem] left-[-10rem] w-[50rem]", src: yzy_655, alt: "yzy_655" },
+  { title: "YUZHIYI_3.png", className: "relative top-[-65rem] left-[5rem] w-[30rem]", src: yzy_659, alt: "yzy_659" },
+  { title: "YUZHIYI_4.png", className: "relative top-[-160rem] left-[-5rem] w-[20rem]", src: yzy_683, alt: "yzy_683" },
 ];
 
 const passthroughLoader = ({ src }) => src;
@@ -195,9 +213,10 @@ export function useYzyStatus() {
   );
 }
 
-function ShiningActivityImage() {
+function ShiningActivityImage({ resolvedTheme }) {
   const [isActive, setIsActive] = useState(false);
   const timerRef = useRef(null);
+  const bgImage = THEME_BACKGROUNDS[resolvedTheme] || headerImageShiningFront;
 
   useEffect(() => {
     const handleActivity = () => {
@@ -228,7 +247,7 @@ function ShiningActivityImage() {
   return (
     <div className="absolute right-0 top-0 w-full sm:w-[85%] 3xl:w-[75%] 4xl:w-[70%] 5xl:w-[65%]">
       <Image
-        src={headerImageShiningFront}
+        src={bgImage}
         className={`header-image-front transition-opacity duration-500 ${!isActive ? 'absolute z-[100] opacity-100' : 'opacity-0 pointer-events-none'}`}
         alt="header"
         unoptimized
@@ -608,8 +627,8 @@ export default function Home() {
           />
         </div>
         {
-          resolvedTheme === 'shining' &&
-          <ShiningActivityImage />
+          resolvedTheme !== 'neon' &&
+          <ShiningActivityImage resolvedTheme={resolvedTheme} />
         }
         <section className={"main-section"}>
           <HeaderView props={[EffThis]}/>
