@@ -33,6 +33,7 @@ import styled, { css } from "styled-components";
 
 import { is_favorite_song, toggle_favorite_song } from "../config/controllers";
 import { hasStaticApi, withBasePath } from "../utils/basePath";
+import { getSongDisplayData } from "../utils/songDisplay.mjs";
 
 const PaddingElement = styled.tr.attrs(props => ({
   style: {
@@ -302,8 +303,9 @@ export default function SongList
   const song_table_normal = () => {
     const song_table_row = (songInfo, songIdx) => {
       let out = {};
-      if (typeof songInfo.song_translated_name === 'string') {
-        const name = songInfo.song_translated_name.trim();
+      const display = getSongDisplayData(songInfo);
+      if (display.translatedName.length) {
+        const name = display.translatedName;
         if (name.length) {
           out.translated_name = (
             <div className="group/translated flex items-center align-middle sm:text-[0.9rem] sm:p-0 sm:hover:cursor-main-cursor text-secondary-label transition-colors duration-100">
@@ -320,29 +322,16 @@ export default function SongList
         }
       }
 
-      if (typeof songInfo.date_list === 'string') {
-        let date_list = songInfo.date_list.trim().split(/，/g).map(a => Date.parse(a)).filter(a => !isNaN(a));
-        if (date_list.length) {
-          date_list.sort();
-          const last = new Date(date_list[date_list.length - 1]);
-          out.last_date = (`${last.getFullYear()}-${last.getMonth() + 1}-${last.getDate()} / ${songInfo.song_count}`)
-        }
+      out.last_date = display.lastDate;
+      out.BVID = display.bvid;
+      if (out.BVID.length) {
+        out.bili2_icon = <>
+          <div className="hidden sm:inline">
+            <PillList props={[songInfo, songIdx, out.BVID, EffThis]} />
+          </div>
+        </>;
       }
-
-      out.BVID = '';
-      let bvid_list = null;
-      if (typeof songInfo.BVID === 'string') {
-        const bvid_list_plain = songInfo.BVID.trim();
-        if (bvid_list_plain.length) {
-          out.BVID = bvid_list_plain;
-          out.bili2_icon = <>
-            <div className="hidden sm:inline">
-              <PillList props={[songInfo, songIdx, out.BVID, EffThis]} />
-            </div>
-          </>;
-        }
-        bvid_list = bvid_list_plain.split(/，/g);
-      }
+      const bvid_list = out.BVID ? out.BVID.split(/，/g) : null;
       let artwork_url = withBasePath('/favicon.png');
       if (bvid_list !== null && bvid_list.length > 0) {
         let latest_bvid = bvid_list[bvid_list.length - 1];
