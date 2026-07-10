@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { getSongDisplayData } from './songDisplay.mjs';
 
 test('derives display data', () => assert.deepEqual(
@@ -11,3 +12,9 @@ test('derives display data', () => assert.deepEqual(
   }),
   { translatedName: '翻译', lastDate: '2025-1-9 / 2', bvid: 'BV1a，BV1b' },
 ));
+
+test('SongList has a mobile-card list', async () => {
+  const source = await readFile(new URL('../components/SongList.component.jsx', import.meta.url), 'utf8');
+  assert.match(source, /function MobileSongCard\(/);
+  assert.match(source, /mobile-song-card/);
+});

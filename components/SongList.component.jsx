@@ -239,6 +239,87 @@ const CompactButtonList = ({ props: [songInfo, songIdx, BVID, EffThis,] }) => {
     );
 }
 
+function getArtworkUrl(songInfo) {
+  const bvid = getSongDisplayData(songInfo).bvid;
+  const bvidList = bvid ? bvid.split(/，/g) : [];
+  let latestBvid = bvidList[bvidList.length - 1];
+
+  if (latestBvid?.endsWith("，")) {
+    latestBvid = latestBvid.slice(0, -1);
+  }
+
+  return latestBvid
+    ? hasStaticApi()
+      ? withBasePath(`/api/v2/video/resource?bvid=${latestBvid}&pic=1`)
+      : withBasePath('/favicon.png')
+    : withBasePath('/favicon.png');
+}
+
+function MobileSongCard({ songInfo, songIdx, display, artworkUrl, EffThis }) {
+  const metadata = [
+    ['原唱', songInfo.artist],
+    ['语言', songInfo.language],
+    ['最近', display.lastDate],
+  ].filter(([, value]) => typeof value === 'string' && value.trim());
+
+  return (
+    <article className="mobile-song-card sm:hidden" aria-label={`${songInfo.song_name} 歌曲信息`}>
+      <div className="mobile-song-card__head">
+        <div className="relative h-[3rem] w-[3rem] shrink-0">
+          <Image
+            src={artworkUrl}
+            alt="artwork"
+            className="rounded-md object-cover"
+            unoptimized
+            onError={(event) => {
+              event.target.onerror = null;
+              event.target.src = withBasePath('/favicon.png');
+            }}
+            layout="fill"
+            objectFit="cover"
+            width={0}
+            height={0}
+            sizes="100vw"
+            loader={({ src }) => src}
+          />
+        </div>
+        <div className="mobile-song-card__title">
+          <button
+            type="button"
+            className="text-left text-sm text-label"
+            onClick={() => global_controllers.copy_to_clipboard(songInfo.song_name)}
+          >
+            {songInfo.song_name.replace(/\s/g, "  ")}
+          </button>
+          {display.translatedName ? (
+            <button
+              type="button"
+              className="block text-left text-sm text-secondary-label"
+              onClick={() => global_controllers.copy_to_clipboard(display.translatedName)}
+            >
+              {display.translatedName}
+            </button>
+          ) : null}
+        </div>
+        <div className="mobile-song-card__actions">
+          <CompactButtonList props={[songInfo, songIdx, display.bvid, EffThis]} />
+        </div>
+      </div>
+      <dl className="mobile-song-card__meta mt-3 text-xs text-secondary-label">
+        {metadata.map(([label, value]) => (
+          <div className="contents" key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {songInfo.remarks ? (
+        <p className="mobile-song-card__remarks mt-3 text-xs text-secondary-label">{songInfo.remarks}</p>
+      ) : null}
+    </article>
+  );
+}
+
 
 export default function SongList
   ({ props: [inputList, EffThis,] }) {
@@ -331,19 +412,7 @@ export default function SongList
           </div>
         </>;
       }
-      const bvid_list = out.BVID ? out.BVID.split(/，/g) : null;
-      let artwork_url = withBasePath('/favicon.png');
-      if (bvid_list !== null && bvid_list.length > 0) {
-        let latest_bvid = bvid_list[bvid_list.length - 1];
-        if (latest_bvid.endsWith("，")) {
-          latest_bvid = latest_bvid.slice(0, -1);
-        }
-        if (latest_bvid.length > 0) {
-          artwork_url = hasStaticApi()
-            ? withBasePath(`/api/v2/video/resource?bvid=${latest_bvid}&pic=1`)
-            : withBasePath('/favicon.png');
-        }
-      }
+      const artwork_url = getArtworkUrl(songInfo);
 
       return (
         <tr
@@ -480,8 +549,24 @@ export default function SongList
     }
 
     return (
-      <table
-        className="song_table w-[100%] min-w-fit 
+      <>
+        <div className="sm:hidden mobile-song-list">
+          {visibleData.map((songInfo) => {
+            const display = getSongDisplayData(songInfo);
+            return (
+              <MobileSongCard
+                key={songInfo.index}
+                songInfo={songInfo}
+                songIdx={songInfo.idx}
+                display={display}
+                artworkUrl={getArtworkUrl(songInfo)}
+                EffThis={EffThis}
+              />
+            );
+          })}
+        </div>
+        <table
+          className="hidden sm:table song_table w-[100%] min-w-fit
           border-separate
           border-spacing-y-3
           sm:hover:cursor-main-cursor
@@ -508,7 +593,8 @@ export default function SongList
             paddingHeight={paddingBottom}
           ></PaddingElement>
         </tbody>
-      </table>
+        </table>
+      </>
     );
   }
 
