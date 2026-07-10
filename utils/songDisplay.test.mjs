@@ -18,3 +18,8 @@ test('SongList has a mobile-card list', async () => {
   assert.match(source, /function MobileSongCard\(/);
   assert.match(source, /mobile-song-card/);
 });
+
+test('SongList maps the complete input list for mobile cards', async () => {
+  const source = await readFile(new URL('../components/SongList.component.jsx', import.meta.url), 'utf8');
+  assert.match(source, /mobile-song-list">\s*\{inputList\.map/);
+});

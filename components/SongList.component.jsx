@@ -551,7 +551,7 @@ export default function SongList
     return (
       <>
         <div className="sm:hidden mobile-song-list">
-          {visibleData.map((songInfo) => {
+          {inputList.map((songInfo) => {
             const display = getSongDisplayData(songInfo);
             return (
               <MobileSongCard
