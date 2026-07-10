@@ -22,8 +22,8 @@
 
 **Files:**
 
-- Create: `utils/songDisplay.js`
-- Create: `utils/songDisplay.test.js`
+- Create: `utils/songDisplay.mjs`
+- Create: `utils/songDisplay.test.mjs`
 - Modify: `components/SongList.component.jsx`
 
 **Interfaces:** Produces `getSongDisplayData(songInfo) -> { translatedName, lastDate, bvid }`; the existing table imports it.
@@ -33,14 +33,14 @@
 ```js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getSongDisplayData } from './songDisplay.js';
+import { getSongDisplayData } from './songDisplay.mjs';
 test('derives display data', () => assert.deepEqual(
   getSongDisplayData({ song_translated_name: ' 翻译 ', date_list: '2024/2/3，2025/1/9', song_count: '2', BVID: ' BV1a，BV1b ' }),
   { translatedName: '翻译', lastDate: '2025-1-9 / 2', bvid: 'BV1a，BV1b' },
 ));
 ```
 
-- [ ] **Step 2: 确认测试失败** — Run `node --test utils/songDisplay.test.js`; expected: module-not-found failure.
+- [ ] **Step 2: 确认测试失败** — Run `node --test utils/songDisplay.test.mjs`; expected: module-not-found failure.
 
 - [ ] **Step 3: 实现工具**
 
@@ -57,7 +57,7 @@ export function getSongDisplayData(songInfo = {}) {
 
 Import it into `SongList.component.jsx` and replace local derivation of translation, latest date and BVID with `const display = getSongDisplayData(songInfo)`, retaining all existing table output.
 
-- [ ] **Step 4: 验证并提交** — Run `node --test utils/songDisplay.test.js; npm run lint`; expected: PASS without lint errors. Commit with `git add utils/songDisplay.js utils/songDisplay.test.js components/SongList.component.jsx` then `git commit -m "refactor(song-list): share song display data"`.
+- [ ] **Step 4: 验证并提交** — Run `node --test utils/songDisplay.test.mjs; .\\node_modules\\.bin\\eslint.CMD components/SongList.component.jsx utils/songDisplay.mjs utils/songDisplay.test.mjs`; expected: tests PASS and no ESLint errors. The legacy `npm run lint` invokes removed `next lint` in Next.js 16 and must not be used. Commit with `git add utils/songDisplay.mjs utils/songDisplay.test.mjs components/SongList.component.jsx` then `git commit -m "refactor(song-list): share song display data"`.
 
 ### Task 2: 添加移动卡片和双布局
 
@@ -66,7 +66,7 @@ Import it into `SongList.component.jsx` and replace local derivation of translat
 - Modify: `components/SongList.component.jsx`
 - Modify: `styles/Home.module.css`
 - Modify: `styles/globals.css`
-- Modify: `utils/songDisplay.test.js`
+- Modify: `utils/songDisplay.test.mjs`
 
 **Interfaces:** Produces `MobileSongCard({ songInfo, songIdx, display, artworkUrl, EffThis })`, consuming Task 1's helper and the existing `CompactButtonList`.
 
@@ -81,7 +81,7 @@ test('SongList has a mobile-card list', async () => {
 });
 ```
 
-- [ ] **Step 2: 确认测试失败** — Run `node --test utils/songDisplay.test.js`; expected: missing `MobileSongCard` assertion.
+- [ ] **Step 2: 确认测试失败** — Run `node --test utils/songDisplay.test.mjs`; expected: missing `MobileSongCard` assertion.
 
 - [ ] **Step 3: 实现组件、卡片和样式**
 
@@ -91,7 +91,7 @@ Extract `getArtworkUrl(songInfo)` from the table's existing BVID-to-artwork code
 
 Replace `min-width: min-content` with `min-width: 0` in `.main-section`, `.main`, `.songListMarco`, then add `overflow-x: hidden` to `html, body`.
 
-- [ ] **Step 4: 验证并提交** — Run `node --test utils/songDisplay.test.js; npm run lint; npm run buildssg`; expected: all PASS and static export completes. Commit only the four task files with message `feat(song-list): add mobile card layout`.
+- [ ] **Step 4: 验证并提交** — Run `node --test utils/songDisplay.test.mjs; .\\node_modules\\.bin\\eslint.CMD components/SongList.component.jsx utils/songDisplay.mjs utils/songDisplay.test.mjs; npm.cmd run buildssg`; expected: all PASS and static export completes. Commit only the four task files with message `feat(song-list): add mobile card layout`.
 
 ### Task 3: 窄屏视觉与交互验收
 
@@ -101,10 +101,10 @@ Replace `min-width: min-content` with `min-width: 0` in `.main-section`, `.main`
 
 - [ ] **Step 2: 检查移动操作** — At 375px use search, language filter, sort, favorites, random, copy song name, Bilibili and play; action taps must not fire the song-copy handler.
 
-- [ ] **Step 3: 最终验证** — Run `node --test utils/songDisplay.test.js; npm run lint; npm run buildssg; git diff --check; git status --short`; expected: all checks pass and `brisk.webm` is absent from task changes. If source code needed correction, commit only those files with message `fix(song-list): polish mobile card layout`.
+- [ ] **Step 3: 最终验证** — Run `node --test utils/songDisplay.test.mjs; .\\node_modules\\.bin\\eslint.CMD components/SongList.component.jsx utils/songDisplay.mjs utils/songDisplay.test.mjs; npm.cmd run buildssg; git diff --check; git status --short`; expected: all checks pass and `brisk.webm` is absent from task changes. If source code needed correction, commit only those files with message `fix(song-list): polish mobile card layout`.
 
 ## Plan Self-Review
 
 - Spec coverage: Task 1 provides shared derived data; Task 2 covers the dual layout, metadata, full remarks, actions, and width constraints; Task 3 verifies required widths and interactions.
-- Placeholder scan: no `TODO`, `TBD`, or unspecified validation remains.
-- Interface consistency: every consumer uses the helper's `translatedName`, `lastDate`, and `bvid` fields.
+- Placeholder scan: no `TODO`, `TBD`, or unspecified validation remains; direct ESLint verification replaces the obsolete `next lint` script.
+- Interface consistency: every consumer uses the helper's `translatedName`, `lastDate`, and `bvid` fields; the helper and its Node test are `.mjs` so the project's CommonJS package mode remains unchanged.
