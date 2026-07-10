@@ -23,3 +23,10 @@ test('SongList maps the complete input list for mobile cards', async () => {
   const source = await readFile(new URL('../components/SongList.component.jsx', import.meta.url), 'utf8');
   assert.match(source, /mobile-song-list">\s*\{inputList\.map/);
 });
+
+test('SongList remeasures desktop rows after viewport changes', async () => {
+  const source = await readFile(new URL('../components/SongList.component.jsx', import.meta.url), 'utf8');
+  assert.match(source, /matchMedia\("\(min-width: 640px\)"\)/);
+  assert.match(source, /new ResizeObserver/);
+  assert.match(source, /!desktopQuery\.matches/);
+});

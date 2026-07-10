@@ -348,12 +348,41 @@ export default function SongList
   }, [inputList, visibleLength, visibleStart]);
 
   useEffect(() => {
-    if (rowRef.current) {
-      setRowHeight(rowRef.current.clientHeight + 12);
-    }
-    if (tableRef.current) {
+    const desktopQuery = window.matchMedia("(min-width: 640px)");
+    let frameId;
+
+    const measureTable = () => {
+      if (!desktopQuery.matches || !rowRef.current || !tableRef.current) {
+        return;
+      }
+
+      const measuredRowHeight = rowRef.current.getBoundingClientRect().height;
+      if (measuredRowHeight > 0) {
+        setRowHeight(measuredRowHeight + 12);
+      }
       setTableOffset(tableRef.current.offsetTop);
+    };
+
+    const scheduleMeasurement = () => {
+      cancelAnimationFrame(frameId);
+      frameId = requestAnimationFrame(measureTable);
+    };
+
+    const resizeObserver = new ResizeObserver(scheduleMeasurement);
+    if (tableRef.current) {
+      resizeObserver.observe(tableRef.current);
     }
+
+    scheduleMeasurement();
+    desktopQuery.addEventListener("change", scheduleMeasurement);
+    window.addEventListener("resize", scheduleMeasurement);
+
+    return () => {
+      cancelAnimationFrame(frameId);
+      resizeObserver.disconnect();
+      desktopQuery.removeEventListener("change", scheduleMeasurement);
+      window.removeEventListener("resize", scheduleMeasurement);
+    };
   }, []);
 
   let scrollCallback = useCallback(() => {
