@@ -46,19 +46,22 @@ import headerImageBrisk from '../public/assets/images/theme/header_brisk.webp'
 import headerImageIdol from '../public/assets/images/theme/header_idol.webp'
 import headerImageLazy from '../public/assets/images/theme/header_lazy.webp'
 import headerImageShining from '../public/assets/images/theme/header_shining.webp'
-import headerImageShiningFront from '../public/assets/images/theme/header_shining_front.png'
 
 import yuzhiyi_1 from '../public/assets/images/yuzhiyi_1.webp'
 import yuzhiyi_2 from '../public/assets/images/yuzhiyi_2.webp'
 import yuzhiyi_3 from '../public/assets/images/yuzhiyi_3.webp'
 import yuzhiyi_4 from '../public/assets/images/yuzhiyi_4.webp'
 import yzy_653 from '../public/assets/images/yzy_20260708211911_653_531.webp'
+import yzy_653_transparent from '../public/assets/images/yzy_653_transparent.png'
 import yzy_655 from '../public/assets/images/yzy_20260708214921_655_531.webp'
 import yzy_659 from '../public/assets/images/yzy_20260708220705_659_531.webp'
 import yzy_683 from '../public/assets/images/yzy_20260708222926_683_531.webp'
-import yzy_654 from '../public/assets/images/yzy_20260708212646_654_531.webp'
-import yzy_656 from '../public/assets/images/yzy_20260708215823_656_531.webp'
-import yzy_669 from '../public/assets/images/yzy_20260708221438_669_531.webp'
+import yzy_654_transparent from '../public/assets/images/yzy_654_transparent.png'
+import yzy_655_transparent from '../public/assets/images/yzy_655_transparent.png'
+import yzy_656_transparent from '../public/assets/images/yzy_656_transparent.png'
+import yzy_659_transparent from '../public/assets/images/yzy_659_transparent.png'
+import yzy_669_transparent from '../public/assets/images/yzy_669_transparent.png'
+import yzy_683_transparent from '../public/assets/images/yzy_683_transparent.png'
 
 import {
   HiChevronUp
@@ -72,7 +75,6 @@ const PRELOAD_LINKS = [
   { href: '/assets/images/emoticon_bgs1314baobaomuamualovelove.webp', as: 'image' },
   { href: '/assets/images/bgs1314baobaomuamualovelove.gif', as: 'image', type: 'image/gif' },
   { href: '/assets/images/question_mark.gif', as: 'image', type: 'image/gif' },
-  { href: '/assets/images/theme/header_shining_front.png', as: 'image', type: 'image/png' },
 ];
 
 const THEME_HEADER_IMAGES = {
@@ -91,18 +93,16 @@ const DYNAMIC_THEME_SOURCES = {
 };
 
 const THEME_BACKGROUNDS = {
-  light: yzy_654,
-  dark: yzy_656,
-  flower: yzy_669,
-  marvelous: yzy_653,
-  brisk: yzy_655,
-  idol: yzy_659,
-  lazy: yzy_683,
-  shining: yzy_653,
+  light: yzy_654_transparent,
+  dark: yzy_656_transparent,
+  flower: yzy_669_transparent,
+  marvelous: yzy_653_transparent,
+  brisk: yzy_655_transparent,
+  idol: yzy_659_transparent,
+  lazy: yzy_683_transparent,
+  shining: yzy_653_transparent,
 };
 
-const ACTIVITY_EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart'];
-const INACTIVE_TIMEOUT_MS = 3 * 1000;
 const RANDOM_WINDOW_COUNT = 0x100;
 
 const TELL_ME_MESSAGES = [
@@ -213,49 +213,20 @@ export function useYzyStatus() {
   );
 }
 
-function ShiningActivityImage({ resolvedTheme }) {
-  const [isActive, setIsActive] = useState(false);
-  const timerRef = useRef(null);
-  const bgImage = THEME_BACKGROUNDS[resolvedTheme] || headerImageShiningFront;
-
-  useEffect(() => {
-    const handleActivity = () => {
-      setIsActive(true);
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-      timerRef.current = window.setTimeout(() => {
-        setIsActive(false);
-      }, INACTIVE_TIMEOUT_MS);
-    };
-
-    ACTIVITY_EVENTS.forEach((eventName) => {
-      window.addEventListener(eventName, handleActivity);
-    });
-
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-      ACTIVITY_EVENTS.forEach((eventName) => {
-        window.removeEventListener(eventName, handleActivity);
-      });
-    };
-  }, []);
-
-
+function ThemePortrait({ resolvedTheme }) {
+  const bgImage = THEME_BACKGROUNDS[resolvedTheme] || yzy_653_transparent;
   return (
-    <div className="absolute right-0 top-0 w-full sm:w-[85%] 3xl:w-[75%] 4xl:w-[70%] 5xl:w-[65%]">
+    <div
+      aria-hidden="true"
+      className={`${styles.headerArtwork} absolute z-0 pointer-events-none`}
+    >
       <Image
         src={bgImage}
-        className={`header-image-front transition-opacity duration-500 ${!isActive ? 'absolute z-[100] opacity-100' : 'opacity-0 pointer-events-none'}`}
-        alt="header"
+        className="block w-full h-full object-contain object-right"
+        alt=""
         unoptimized
-        layout="responsive"
+        sizes="(min-width: 2560px) 400px, (min-width: 640px) 288px, 45vw"
         loader={passthroughLoader}
-        onLoad={() => {
-          setIsActive(false);
-        }}
       />
     </div>
   );
@@ -621,14 +592,14 @@ export default function Home() {
         className="z-[100] bg-gradient-to-b 
         from-transparent to-[30rem] w-screen"
       >
-        <div className="absolute right-0 top-0 w-full sm:w-[85%] 3xl:w-[75%] 4xl:w-[70%] 5xl:w-[65%]">
+        <div className="absolute right-0 top-0 z-0 pointer-events-none w-full sm:w-[85%] 3xl:w-[75%] 4xl:w-[70%] 5xl:w-[65%]">
           <HeaderMedia
             theme={resolvedTheme}
           />
         </div>
         {
           resolvedTheme !== 'neon' &&
-          <ShiningActivityImage resolvedTheme={resolvedTheme} />
+          <ThemePortrait resolvedTheme={resolvedTheme} />
         }
         <section className={"main-section"}>
           <HeaderView props={[EffThis]}/>

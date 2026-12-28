@@ -356,6 +356,28 @@
   z-index: 100;
 }
 
+/* Reserve the same top space as HeaderView; never crop the full-body portrait. */
+.headerArtwork {
+  top: .5rem;
+  right: max(.75rem, calc((100vw - 1100px) / 2));
+  width: min(45vw, 11rem);
+  height: 14rem;
+}
+
+@media (min-width: 640px) {
+  .headerArtwork {
+    width: 18rem;
+    height: 24rem;
+  }
+}
+
+@media (min-width: 2560px) {
+  .headerArtwork {
+    width: 25rem;
+    height: 34rem;
+  }
+}
+
 .categorySelectionTitle {
   margin: auto;
   text-align: center;
