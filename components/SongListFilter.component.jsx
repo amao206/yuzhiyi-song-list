@@ -2,12 +2,13 @@ import styles from "../styles/Home.module.css";
 import { Button, Col, Container, Row } from "react-bootstrap";
 
 import MandarinBtn from "../components/MandarinBtn.component";
-import config, { theme } from "../config/constants";
+import { theme } from "../config/constants";
 
 import global_controllers from "../config/controllers";
 
 import { 
   song_list, 
+  songSortOptions, songLanguages,
   available_alphabets
 } from "../config/song_list";
 import { Form } from "react-bootstrap";
@@ -43,7 +44,7 @@ export default function SongListFilter({ props: [ filter_state, searchBox, EffTh
           </div>
           <span>筛选</span>
         </div>
-        <div className="inline-flex items-center w-full flex-wrap sm:!flex-nowrap pl-3">
+        <div className="inline-flex items-center w-full flex-wrap pl-3">
           <div className="relative rounded-xl 
             justify-center mr-2 mb-2 grow hidden sm:inline-block">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -65,7 +66,7 @@ export default function SongListFilter({ props: [ filter_state, searchBox, EffTh
             ]}
           />
           {
-            config.LanguageCategories.map((lang, idx) => (
+            songLanguages.filter(lang => lang !== "华语").map((lang, idx) => (
               <LanguageFilterBtn
                 key={idx}
                 props={[
@@ -74,13 +75,13 @@ export default function SongListFilter({ props: [ filter_state, searchBox, EffTh
               />
             ))
           }
-          <SortBtn
+          {Object.keys(songSortOptions).length > 1 && <SortBtn
             props={[
               filter_state,
-              ['default', 'infrequently', 'not_recently', 'recently', 'frequently'],
+              Object.keys(songSortOptions),
               EffThis,
             ]}
-          />
+          />}
           <LocalSongListBtn
             props={[
               filter_state.is_local,

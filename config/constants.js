@@ -14,7 +14,6 @@ const config = {
   customCursorEnabled: true, // 使用自定义光标图片
   cursorVersion: "v2",
 
-  LanguageCategories: ["日语", "英语"], // 语言分类
   RemarkCategories: [], // 标签分类
 
   // 自定义按钮 （可以复制生成更多）
@@ -119,7 +118,7 @@ export const filterSong = (songlist, searchBox, filter_state) => {
         song.song_name,
         song.song_translated_name,
         song.artist,
-        song.remark,
+        song.remarks,
       ], searchBox === "bgs1314baobaomuamualovelove" ? "One more time, One more chance" : searchBox)
       //语言
       && (filter_state.lang != ""

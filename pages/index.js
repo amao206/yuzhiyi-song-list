@@ -36,7 +36,7 @@ import {
   upgrade_app
 } from '../config/controllers'
 
-import { song_list } from '../config/song_list'
+import { song_list, hasSongDates, hasSongCounts } from '../config/song_list'
 
 import headerImage from '../public/assets/images/theme/header.webp'
 import headerImageDark from '../public/assets/images/theme/header_dark.webp'
@@ -603,17 +603,17 @@ export default function Home() {
         }
         <section className={"main-section"}>
           <HeaderView props={[EffThis]}/>
-          <FeaturedSongList effthis={EffThis} datasrc={
+          {hasSongCounts && <FeaturedSongList effthis={EffThis} datasrc={
             async () => {
               return [...song_list]
                 .filter((song) => Number(song.song_count) > 0)
                 .sort((a, b) => Number(b.song_count) - Number(a.song_count))
                 .slice(0, 12);
             }
-          } title="听啥呢饼" />
-          <FeaturedSongList effthis={EffThis} datasrc={
+          } title="常唱歌曲" />}
+          {hasSongDates && <FeaturedSongList effthis={EffThis} datasrc={
               async (list) => {
-                list.sort((a, b) => {
+                return list.filter(song => song.date_list?.trim()).sort((a, b) => {
                   const a_date = a.date_list
                     .split(/，/g)
                     .map((a) => Date.parse(a))
@@ -626,9 +626,8 @@ export default function Home() {
                     .sort();
                   return b_date[b_date.length - 1] - a_date[a_date.length - 1];
                 });
-                return list;
             }
-          } title="最近更新"/>
+          } title="最近更新" />}
           <SongListFilter props={[filter_state, searchBox, EffThis]} />
           <FilteredList props={[filter_state, searchBox, EffThis]} />
           <MusicPlayerView props={[currently_playing, EffThis]} />

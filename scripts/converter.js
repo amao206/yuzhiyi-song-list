@@ -2,6 +2,7 @@ const assert = require('assert')
 const path = require('path')
 const fs = require('fs')
 const ExcelJS = require('exceljs')
+const JSZip = require('jszip')
 
 const cnchar = require('cnchar');
 
@@ -15,6 +16,19 @@ const cnpy1st = getPinyinFirstLetter;
 
 const src = path.resolve(__dirname, './music.xlsx')
 const dest = path.resolve(__dirname, '../public/music_list.json')
+
+// ExcelJS 只识别默认命名空间，部分导出的工作簿使用 x: 前缀。
+async function normalizeWorkbookNamespaces(buffer) {
+    const zip = await JSZip.loadAsync(buffer)
+    const xml = await zip.file('xl/workbook.xml').async('string')
+    if (!xml.includes('<x:workbook ')) return buffer
+
+    for (const entry of zip.file(/^xl\/(?:workbook|sharedStrings|styles|worksheets\/sheet\d+)\.xml$/)) {
+        const text = await entry.async('string')
+        zip.file(entry.name, text.replace(/<(\/?)x:/g, '<$1').replace('xmlns:x=', 'xmlns='))
+    }
+    return zip.generateAsync({type: 'nodebuffer'})
+}
 
 const loadSongList = async ({src, dest}) => {
     const map_title_name = {
@@ -33,7 +47,7 @@ const loadSongList = async ({src, dest}) => {
 
     const workbook = new ExcelJS.Workbook()
     workbook.calcProperties.fullCalcOnLoad = true
-    await workbook.xlsx.load(buffer)
+    await workbook.xlsx.load(await normalizeWorkbookNamespaces(buffer))
 
     let song_list = []
     if (workbook.worksheets.length > 0) {
@@ -122,6 +136,7 @@ const loadSongList = async ({src, dest}) => {
         })
     }
     
+    assert(song_list.length && song_list.every(song => song.song_name), '歌单为空或缺少歌名列')
     fs.writeFileSync(dest, JSON.stringify(song_list))
     console.log('生成歌单完成')
 }

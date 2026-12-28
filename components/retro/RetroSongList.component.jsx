@@ -1,4 +1,5 @@
 import { filterSong } from "../../config/constants";
+import { songSortOptions, songLanguages } from "../../config/song_list";
 import {
   RetroWindow, 
   RetroButton,
@@ -163,10 +164,9 @@ const RetroLanguageFilterGroup = ({
     setLanguage(next);
     onChange(next); 
   };
-  const languageList = ["华语", "日语", "英语"];
   return (
     <>
-      {languageList.map((lang) => (
+      {songLanguages.map((lang) => (
         <RetroCheckbox
           key={lang}
           label={lang}
@@ -276,9 +276,11 @@ export default function RetroSongList({
                 {renderedSong.artist}
               </p>
             }
-            <p className="text-neon-text-1 text-sm overflow-ellipsis shrink-0">
-              {`${renderedSong.last_date} / ${renderedSong.count}`}
-            </p>
+            {renderedSong.last_date && (
+              <p className="text-neon-text-1 text-sm overflow-ellipsis shrink-0">
+                {[renderedSong.last_date, renderedSong.count].filter(Boolean).join(" / ")}
+              </p>
+            )}
           </div>
         </div>
       </div>
@@ -294,29 +296,12 @@ export default function RetroSongList({
   
   useEffect(() => {
     refreshList();
-  }, [searchTerm, filterState]); 
-
-  const sortOptions = {
-    "default": "默认歌曲排序", 
-    "not_recently": "最近没唱过？", 
-    "infrequently": "唱得比较少？", 
-    "recently": "最近有唱过？",
-    "frequently": "唱得比较多？",
-  };
+  }, [searchTerm, filterState]);
 
   return (
     <div className="flex flex-col" style={{ height: `${100 * (songListHeight + 0.1)}vh` }}>
-      <RetroSearchBar
-        onUpdate={(searchTerm) => {
-          if (!searchTerm || searchTerm.trim() === "") {
-            setInputList(songList);
-            setPageIndex(1);
-            return;
-          }
-          setSearchTerm(searchTerm.trim());
-        }}
-      />
-      <div className="flex flex-row pl-1 mt-1 space-x-10">
+      <RetroSearchBar onUpdate={value => setSearchTerm(value.trim())} />
+      <div className="flex flex-wrap pl-1 mt-1 gap-x-4 gap-y-1">
         <RetroLanguageFilterGroup
           onChange={(lang) => {
             setFilterState((prev) => ({
@@ -335,18 +320,18 @@ export default function RetroSongList({
             }));
           }}
         />
-        <RetroDropdown
+        {Object.keys(songSortOptions).length > 1 && <RetroDropdown
           label={
-            sortOptions[filterState.sorting_method]
+            songSortOptions[filterState.sorting_method]
           }
-          options={sortOptions}
+          options={songSortOptions}
           onChange={(method) => {
             setFilterState((prev) => ({
               ...prev,
               sorting_method: method,
             }));
           }}
-        />
+        />}
       </div>
       <div className="flex-1 overflow-auto">
         {pageItems.map((song, i) => (
